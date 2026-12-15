@@ -1,0 +1,19 @@
+# Ambientes virtuais
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Configuracoes locais
+.env
+.vscode/
+
+# Dados privados
+dados/contrapeso.json
+
+# Ficheiros temporarios
+.DS_Store
+Thumbs.db

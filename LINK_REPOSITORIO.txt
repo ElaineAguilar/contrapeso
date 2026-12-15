@@ -1,0 +1,4 @@
+Nome: Elaine Santana
+Unidade curricular: UC00623 — Programar com sistemas de Inteligência Artificial
+Projeto: Contrapeso (tema: Gestor de tarefas)
+Repositório GitHub: https://github.com/SUBSTITUIR-UTILIZADOR/SUBSTITUIR-REPOSITORIO

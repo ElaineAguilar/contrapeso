@@ -1,0 +1,3 @@
+{% macro bar(label, value, total, unit='', color='') %}<div class="metric-bar"><div><b>{{label}}</b><span>{{value|pt}}{{unit}}</span></div><div class="track" aria-hidden="true"><span class="{{color}}" style="width:{{[100, (100*value/total if total else 0)]|min}}%"></span></div></div>{% endmacro %}
+{% macro cards(items) %}<div class="cards balanced">{% for label,value in items %}<article><small>{{label}}</small><strong>{{value}}</strong></article>{% endfor %}</div>{% endmacro %}
+{% macro occupancy(p) %}{{bar(p.nome, p.horas, p.limite, ' h')}}<small>{{p.horas|pt}} / {{p.limite|pt}} h planeáveis · {{(100*p.horas/p.limite)|round(1)|pt if p.limite else '—'}}{% if p.limite %}% da capacidade planeável{% endif %}</small>{% endmacro %}

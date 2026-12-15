@@ -1,0 +1,91 @@
+{
+  "pessoas": [
+    {
+      "id": 1,
+      "nome": "Ana",
+      "disponibilidade": 10,
+      "competencias": [
+        "comunicação",
+        "organização"
+      ],
+      "esforco_acumulado": 8
+    },
+    {
+      "id": 2,
+      "nome": "Pedro",
+      "disponibilidade": 8,
+      "competencias": [
+        "comunicação",
+        "tecnologia"
+      ],
+      "esforco_acumulado": 2
+    },
+    {
+      "id": 3,
+      "nome": "Mariana",
+      "disponibilidade": 12,
+      "competencias": [
+        "organização",
+        "tecnologia"
+      ],
+      "esforco_acumulado": 4
+    }
+  ],
+  "tarefas": [
+    {
+      "id": 1,
+      "nome": "Campanha de divulgação",
+      "duracao": 3,
+      "complexidade": 3,
+      "responsabilidade": 4,
+      "prioridade": 5,
+      "competencia": "comunicação",
+      "invisivel": false,
+      "oportunidade": true
+    },
+    {
+      "id": 2,
+      "nome": "Organizar reunião",
+      "duracao": 2,
+      "complexidade": 2,
+      "responsabilidade": 3,
+      "prioridade": 3,
+      "competencia": "organização",
+      "invisivel": true,
+      "oportunidade": false
+    },
+    {
+      "id": 3,
+      "nome": "Atualizar plataforma",
+      "duracao": 4,
+      "complexidade": 4,
+      "responsabilidade": 4,
+      "prioridade": 4,
+      "competencia": "tecnologia",
+      "invisivel": false,
+      "oportunidade": true
+    },
+    {
+      "id": 4,
+      "nome": "Acompanhar voluntários",
+      "duracao": 2,
+      "complexidade": 3,
+      "responsabilidade": 4,
+      "prioridade": 3,
+      "competencia": "comunicação",
+      "invisivel": true,
+      "oportunidade": false
+    },
+    {
+      "id": 5,
+      "nome": "Documentar procedimentos",
+      "duracao": 3,
+      "complexidade": 3,
+      "responsabilidade": 3,
+      "prioridade": 2,
+      "competencia": "organização",
+      "invisivel": true,
+      "oportunidade": false
+    }
+  ]
+}

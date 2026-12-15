@@ -1,19 +1,23 @@
 # Ambientes virtuais
 .venv/
 venv/
+env/
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 
-# Configuracoes locais
+# Segredos e editores
 .env
 .vscode/
+.idea/
 
-# Dados privados
+# Dados criados pela aplicação (o cenário de exemplo fica no repositório)
 dados/contrapeso.json
+dados/*.tmp
 
-# Ficheiros temporarios
+# Sistema
 .DS_Store
 Thumbs.db
+dados/*.bak

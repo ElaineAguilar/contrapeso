@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Contrapeso</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <aside>
+    <div class="brand">⚖ Contrapeso<span>.</span></div>
+    <p>Distribuir com justiça.<br>Crescer em conjunto.</p>
+    <nav>
+      {% for chave, rotulo in [('visao','Visão geral'),('pessoas','Pessoas'),('tarefas','Tarefas'),('distribuicao','Distribuição'),('simulador','Simulador'),('resiliencia','Resiliência'),('historico','Histórico')] %}
+        <a class="{{ 'active' if pagina == chave else '' }}" href="{{ url_for('inicio', pagina=chave) }}">{{ rotulo }}</a>
+      {% endfor %}
+    <a class="{{ 'active' if pagina == 'ia' else '' }}" href="{{ url_for('ia') }}">Laboratório IA</a></nav>
+    <small>Versão 6.1 · UC00623</small>
+  </aside>
+  <main>
+    <header>
+      <small>GESTÃO SUSTENTÁVEL DO TRABALHO</small>
+      <h1>{{ titulos.get(pagina, 'Página não encontrada') }}</h1>
+      <p>Planeamento semanal com equidade, transparência e respeito pela capacidade individual.</p>
+    </header>
+    {% for m in get_flashed_messages() %}<p class="flash" role="status">{{ m }}</p>{% endfor %}
+    {% block conteudo %}{% endblock %}
+    <footer>Protótipo local · Indicadores experimentais · Decisão humana</footer>
+  </main>
+<script src="{{ url_for('static', filename='visual.js') }}" defer></script>
+</body>
+</html>

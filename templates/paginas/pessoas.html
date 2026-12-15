@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from 'visual_macros.html' import bar, cards, occupancy %}{% block conteudo %}
+<section><h2>Panorama da equipa</h2>{{cards([('Pessoas',d.pessoas|length),('Disponibilidade',cap.capacidade_total|pt ~ ' h'),('Capacidade planeável',cap.capacidade_planeavel|pt ~ ' h')])}}<div class="person-grid">{% for p in d.pessoas %}<article><div class="person-head"><span class="initial">{{p.nome.split()|map('first')|join|truncate(2,true,'')|upper}}</span><h3>{{p.nome}}</h3></div><p>{{p.disponibilidade|pt}} h disponíveis / semana</p><p>{{(p.disponibilidade*(1-margem/100))|pt}} h planeáveis</p><small>Esforço histórico</small><strong>{{p.esforco_acumulado|pt}}</strong><div class="chips">{% for c in p.competencias %}<span>{{c}}</span>{% endfor %}</div></article>{% endfor %}</div><h3>Cobertura de competências</h3>{% set ns=namespace(cs=[]) %}{% for p in d.pessoas %}{% for c in p.competencias if c not in ns.cs %}{% set ns.cs=ns.cs+[c] %}{% endfor %}{% endfor %}<div class="scroll"><table><tr><th>Competência</th>{% for p in d.pessoas %}<th>{{p.nome}}</th>{% endfor %}<th>Cobertura</th></tr>{% for c in ns.cs|sort %}{% set n=namespace(v=0) %}<tr><td>{{c}}</td>{% for p in d.pessoas %}<td>{% if c in p.competencias %}Sim{% set n.v=n.v+1 %}{% else %}—{% endif %}</td>{% endfor %}<td>{{n.v}} {% if n.v==1 %}<span class="badge warn">Única pessoa habilitada</span>{% endif %}</td></tr>{% endfor %}</table></div><p class="muted">Cobertura de competências não equivale a dependência crítica de uma tarefa.</p></section><section>
+  <h2>Adicionar ou editar pessoas</h2>
+  {% for item in d.pessoas + [{}] %}
+  <details {% if not item %}open{% endif %}>
+    <summary>{{ item.nome or 'Adicionar pessoa' }}</summary>
+    {% if item %}<div class="person-summary"><span>{{item.disponibilidade}} h/semana</span><span>Esforço histórico: {{item.esforco_acumulado}}</span>{% for c in item.competencias %}<span>{{c}}</span>{% endfor %}</div>{% endif %}<form method="post" action="{{ url_for('guardar', tipo='pessoas') }}">
+      <input type="hidden" name="id" value="{{ item.id or 0 }}">
+      <label>Nome<input name="nome" value="{{ item.nome or '' }}" required maxlength="150"></label>
+      <label>Disponibilidade semanal (h)<input name="disponibilidade" type="number" value="{{ item.disponibilidade|default(8) }}" min="0" max="168" step="0.25" required></label>
+      <label>Esforço histórico<input name="esforco_acumulado" type="number" value="{{ item.esforco_acumulado|default(0) }}" min="0" step="0.01" required></label>
+      <label>Competências (separadas por vírgula)<input name="competencias" value="{{ item.competencias|default([])|join(', ') }}" required></label>
+      <button>Guardar</button>
+    </form>
+    {% if item %}
+    <form method="post" action="{{ url_for('eliminar', tipo='pessoas', id_=item.id) }}" onsubmit="return confirm('Eliminar este registo?')">
+      <button class="secondary">Eliminar</button></form>
+    {% endif %}
+  </details>
+  {% endfor %}
+</section>
+{% endblock %}

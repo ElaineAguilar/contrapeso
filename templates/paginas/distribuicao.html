@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from 'visual_macros.html' import bar, cards, occupancy %}{% block conteudo %}
+<section>
+  <h2>Distribuição proposta</h2><p>{{r.nos}} estados explorados · {{'Ótimo comprovado para os critérios definidos' if r.exato else 'Pesquisa limitada: ótimo não comprovado'}}</p><p>Recalculada automaticamente a partir das tarefas abertas; não constitui uma decisão obrigatória.
+     Podes concluir a tarefa em nome de outra pessoa se a proposta for recusada.</p>
+  {{cards([('Cobertura', (r.distribuicao|length ~ ' / ' ~ (r.distribuicao|length+r.pendentes|length))),('Pendentes',r.pendentes|length),('Horas atribuídas',ir.horas|pt ~ ' h'),('Amplitude de esforço',ir.amplitude|pt)])}}<h3>Ocupação individual</h3>{% for p in r.resumo %}{{occupancy(p)}}{% endfor %}<div class="compare">{% for campo,rotulo,cor in [('esforco','Esforço acumulado + novo',''),('invisivel','Esforço invisível novo','gold'),('oportunidades','Oportunidades novas','slate')] %}<article><h3>{{rotulo}}</h3>{% set maximo=r.resumo|map(attribute=campo)|max|default(0) %}{% for p in r.resumo %}{{bar(p.nome,p[campo],maximo,'',cor)}}{% endfor %}</article>{% endfor %}</div><p class="muted">Esforço não equivale a horas.</p><div class="scroll">
+  <table>
+    <tr><th>Tarefa</th><th>Pessoa</th><th>Esforço</th><th>Motivo</th><th>Concluir</th></tr>
+    {% for a in r.distribuicao %}
+    <tr>
+      <td>{{ a.tarefa }}{% if a.invisivel %} · invisível{% endif %}</td>
+      <td>{{ a.pessoa }}</td>
+      <td>{{ a.esforco }}</td>
+      <td>{{ a.motivo }}<br><small>Pessoas inicialmente elegíveis: {{ a.candidatos }}</small></td>
+      <td>
+        <form method="post" action="{{ url_for('concluir', id_=a.tarefa_id) }}" class="linha">
+          <input type="hidden" name="origem" value="distribuicao">
+          <select name="pessoa_id" aria-label="Quem concluiu">
+            {% for p in d.pessoas %}<option value="{{ p.id }}" {% if p.id == a.pessoa_id %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}
+          </select>
+          <label>Horas reais<input name="duracao_real" type="number" min="0.25" max="168" step="0.01" placeholder="Opcional"></label><button>Concluir</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Não há tarefas abertas com candidato elegível.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  {% for t in r.pendentes %}
+    <p class="alert">Sem atribuição: {{ t.nome }} — não incluída no plano encontrado.</p>
+  {% endfor %}
+<h3>Aprovar plano</h3><form method="post" action="{{url_for('aprovar')}}"><label>Semana <input type="date" name="semana" required></label><input type="hidden" name="margem" value="{{margem}}"><input type="hidden" name="estrategia" value="{{estrategia}}"><button>Guardar plano aprovado</button></form><p><a href="{{url_for('exportar')}}">Exportar proposta padrão em CSV</a></p>
+  </section>
+{% endblock %}

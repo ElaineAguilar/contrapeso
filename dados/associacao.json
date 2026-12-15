@@ -1,0 +1,20 @@
+{
+  "pessoas": [
+    {"id": 1, "nome": "Ana", "disponibilidade": 12, "competencias": ["comunicação", "organização", "acompanhamento"], "esforco_acumulado": 15},
+    {"id": 2, "nome": "Pedro", "disponibilidade": 8, "competencias": ["tecnologia", "comunicação"], "esforco_acumulado": 5},
+    {"id": 3, "nome": "Mariana", "disponibilidade": 10, "competencias": ["organização", "acompanhamento"], "esforco_acumulado": 11},
+    {"id": 4, "nome": "Rui", "disponibilidade": 6, "competencias": ["tecnologia", "organização"], "esforco_acumulado": 4},
+    {"id": 5, "nome": "Sofia", "disponibilidade": 4, "competencias": ["comunicação", "acompanhamento"], "esforco_acumulado": 2}
+  ],
+  "tarefas": [
+    {"id": 1, "nome": "Campanha de angariação", "duracao": 6, "complexidade": 3, "responsabilidade": 4, "prioridade": 5, "competencia": "comunicação", "invisivel": false, "oportunidade": true},
+    {"id": 2, "nome": "Atualizar website", "duracao": 7, "complexidade": 4, "responsabilidade": 3, "prioridade": 4, "competencia": "tecnologia", "invisivel": false, "oportunidade": true},
+    {"id": 3, "nome": "Coordenar voluntários", "duracao": 5, "complexidade": 3, "responsabilidade": 4, "prioridade": 4, "competencia": "acompanhamento", "invisivel": true, "oportunidade": false},
+    {"id": 4, "nome": "Organizar reunião mensal", "duracao": 3, "complexidade": 2, "responsabilidade": 3, "prioridade": 3, "competencia": "organização", "invisivel": true, "oportunidade": false},
+    {"id": 5, "nome": "Relatório de atividades", "duracao": 6, "complexidade": 3, "responsabilidade": 3, "prioridade": 3, "competencia": "organização", "invisivel": false, "oportunidade": false},
+    {"id": 6, "nome": "Formar novos voluntários", "duracao": 4, "complexidade": 3, "responsabilidade": 3, "prioridade": 3, "competencia": "acompanhamento", "invisivel": true, "oportunidade": true},
+    {"id": 7, "nome": "Redes sociais", "duracao": 5, "complexidade": 2, "responsabilidade": 2, "prioridade": 2, "competencia": "comunicação", "invisivel": false, "oportunidade": false},
+    {"id": 8, "nome": "Documentar procedimentos", "duracao": 3, "complexidade": 2, "responsabilidade": 2, "prioridade": 2, "competencia": "organização", "invisivel": true, "oportunidade": false},
+    {"id": 9, "nome": "Apoio técnico a eventos", "duracao": 3, "complexidade": 3, "responsabilidade": 3, "prioridade": 2, "competencia": "tecnologia", "invisivel": false, "oportunidade": false}
+  ]
+}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from 'visual_macros.html' import bar, cards, occupancy %}{% block conteudo %}
+<section class="hero"><h2>Centro de decisão inteligente</h2><p>Da descrição à execução: classificação, previsão, distribuição e aprendizagem com durações reais.</p><div class="botoes"><a class="cta" href="{{url_for('inicio',pagina='tarefas')}}">Criar tarefa com IA</a><a class="cta" href="{{url_for('ia')}}">Abrir laboratório e assistente</a></div></section><div class="cards balanced">
+  {% for rotulo, valor in [
+      ('Pessoas', d.pessoas|length),
+      ('Tarefas atribuídas', r.distribuicao|length),
+      ('Capacidade planeável', cap.capacidade_planeavel ~ ' h'),
+      ('Sem atribuição', r.pendentes|length),
+      ('Amplitude de carga', ir.amplitude),
+      ('Esforço invisível', ir.invisivel),
+      ('Oportunidades', ir.oportunidades),
+      ('Dependências críticas', criticas|length)] %}
+    <article><small>{{ rotulo }}</small><strong>{{ valor }}</strong></article>
+  {% endfor %}
+</div>
+
+<section>
+  <h2>Capacidade da equipa</h2>
+  <p>Trabalho em aberto: <strong>{{ cap.procura }} h</strong> · Capacidade total: {{ cap.capacidade_total }} h ·
+     Capacidade planeável (com {{margem}} % de margem para imprevistos): <strong>{{ cap.capacidade_planeavel }} h</strong></p>
+  {% if not cap.viavel %}
+    <p class="alert"><strong>Distribuição sustentável inviável.</strong>
+      Faltam {{ cap.deficit }} h de capacidade: adiar, simplificar ou eliminar esse trabalho, ou obter recursos adicionais.</p>
+  {% else %}
+    <p class="ok">Há capacidade horária agregada suficiente. {% if r.pendentes %}O plano encontrado não cobre todas as tarefas; verificar competências e restrições.{% else %}Todas as tarefas têm atribuição viável.{% endif %}</p>
+  {% endif %}
+  {% set usadas=ir.horas %}{% set livre=cap.capacidade_planeavel-usadas %}{% set pct=100*usadas/cap.capacidade_planeavel if cap.capacidade_planeavel else 0 %}<div class="capacity-visual"><div class="donut" style="--pct:{{[100,pct]|min}}%"><div><b>{{pct|round(1)|pt if cap.capacidade_planeavel else '—'}}{% if cap.capacidade_planeavel %}%{% endif %}</b><small>Ocupação planeável</small></div></div><div>{{cards([('Capacidade total',cap.capacidade_total|pt ~ ' h'),('Trabalho atribuído',usadas|pt ~ ' h'),('Capacidade livre',livre|pt ~ ' h'),('Reserva', (cap.capacidade_total-cap.capacidade_planeavel)|pt ~ ' h')])}}</div></div><h3>Ocupação individual</h3>{% for p in r.resumo %}
+    {{occupancy(p)}}
+    <small>Esforço acumulado + novo: {{ p.esforco }} · Trabalho invisível novo: {{ p.invisivel }}</small>
+  {% endfor %}
+  {% for t in criticas %}
+    <p class="alert">Dependência de uma única pessoa: {{ t }}. Considerar formação de um substituto.</p>
+  {% endfor %}
+</section>
+<p class="muted">Amplitude: diferença entre maior e menor esforço relativo (histórico + novo) por hora disponível.
+  Menor é mais equilibrado; não mede justiça absoluta.</p>
+
+<section>
+  <h2>Cenários de demonstração</h2>
+  <p class="muted">Substituem os dados guardados (as alterações feitas são perdidas).</p>
+  <div class="botoes">
+    <form method="post" action="{{ url_for('cenario', nome='exemplo') }}" onsubmit="return confirm('Substituir os dados atuais?')">
+      <button class="secondary">Equipa de exemplo (3 pessoas)</button></form>
+    <form method="post" action="{{ url_for('cenario', nome='associacao') }}" onsubmit="return confirm('Substituir os dados atuais?')">
+      <button class="secondary">Associação demonstrativa (5 voluntários, défice de capacidade)</button></form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from 'visual_macros.html' import bar, cards, occupancy %}{% block conteudo %}
+<section><h2>Panorama das tarefas</h2>{% set abertas=d.tarefas|rejectattr('concluida')|list %}{% set total=d.tarefas|length %}{% set feitas=total-abertas|length %}{{cards([('Total',total),('Abertas',abertas|length),('Concluídas',feitas),('Prioritárias abertas (4–5)',abertas|selectattr('prioridade','ge',4)|list|length),('Horas em aberto',cap.procura|pt ~ ' h')])}}{{bar('Concluídas',feitas,total)}}<small>{{(100*feitas/total)|round(1)|pt if total else '0'}}% concluídas</small>{{bar('Trabalho invisível aberto',abertas|selectattr('invisivel')|list|length,abertas|length,'','gold')}}{{bar('Oportunidades abertas',abertas|selectattr('oportunidade')|list|length,abertas|length)}}</section><section class="hero"><h2>Criar tarefa com IA</h2><p>Descreve o trabalho. O NLP sugere a competência e o modelo k-NN estima as horas. Revê antes de guardar.</p><form method="post" action="{{url_for('assistir_tarefa')}}"><label>Descrição<textarea name="descricao" maxlength="150" required></textarea></label><div class="compare"><label>Complexidade (1 simples, 5 difícil)<input type="number" name="complexidade" min="1" max="5" value="3" required></label><label>Responsabilidade (1 baixa, 5 elevada)<input type="number" name="responsabilidade" min="1" max="5" value="3" required></label></div><button>Gerar proposta inteligente</button></form></section>
+<section>
+  <h2>Filtrar tarefas</h2>
+  <form method="get" class="filtros">
+    <label>Estado
+      <select name="estado">
+        {% for valor, rotulo in [('todas','Todas'),('abertas','Abertas'),('concluidas','Concluídas')] %}
+          <option value="{{ valor }}" {% if filtros.estado == valor %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select></label>
+    <label>Competência
+      <select name="competencia">
+        <option value="">Todas</option>
+        {% for c in competencias %}<option value="{{ c }}" {% if filtros.competencia == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select></label>
+    <label>Pesquisar pelo nome<input name="q" value="{{ filtros.q }}"></label>
+    <label><input type="checkbox" name="invisivel" {% if filtros.invisivel %}checked{% endif %}> Só trabalho invisível</label>
+    <label><input type="checkbox" name="oportunidade" {% if filtros.oportunidade %}checked{% endif %}> Só oportunidades</label>
+    <button>Filtrar</button>
+    <a href="{{ url_for('inicio', pagina='tarefas') }}">Limpar</a>
+  </form>
+</section>
+
+<section>
+  <h2>Tarefas ({{ visiveis|length }} de {{ d.tarefas|length }})</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>Tarefa</th><th>Horas</th><th>Competência</th><th>Estado</th><th>Ações</th></tr>
+    {% for t in visiveis %}
+    <tr>
+      <td>{{ t.nome }} <span class="badge {{'warn' if t.prioridade >= 4 else ''}}">Prioridade {{t.prioridade}}</span>{% if t.invisivel %} <span class="badge">invisível</span>{% endif %}{% if t.oportunidade %} <span class="badge">oportunidade</span>{% endif %}</td>
+      <td>{{ t.duracao }}{% if t.duracao_real is defined %}<small>Real: {{t.duracao_real}} h</small>{% endif %}</td>
+      <td><span class="badge">{{ t.competencia }}</span></td>
+      <td>{% if t.concluida %}<span class="badge">Concluída</span> por {{ nomes.get(t.concluida_por, '(removido)') }} em {{ t.concluida_em }}{% else %}<span class="badge warn">Aberta</span>{% endif %}</td>
+      <td>
+        {% if t.concluida %}
+          <form method="post" action="{{ url_for('reabrir', id_=t.id) }}"><input type="hidden" name="origem" value="tarefas"><button class="secondary">Reabrir</button></form>
+        {% else %}
+          <form method="post" action="{{ url_for('concluir', id_=t.id) }}" class="linha">
+            <input type="hidden" name="origem" value="tarefas">
+            <select name="pessoa_id" aria-label="Quem concluiu">
+              {% for p in d.pessoas %}<option value="{{ p.id }}">{{ p.nome }}</option>{% endfor %}
+            </select>
+            <label>Horas reais<input name="duracao_real" type="number" min="0.25" max="168" step="0.01" placeholder="Opcional"></label><button>Concluir</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Nenhuma tarefa corresponde aos filtros.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="muted">Ao concluir, o esforço da tarefa passa para o histórico de quem a fez; a distribuição seguinte tem isso em conta.</p>
+</section>
+
+<section>
+  <h2>Adicionar ou editar</h2>
+  {% for item in d.tarefas + [{}] %}
+  <details {% if not item %}open{% endif %}>
+    <summary>{{ item.nome or 'Adicionar tarefa' }}</summary>
+    <form method="post" action="{{ url_for('guardar', tipo='tarefas') }}">
+      <input type="hidden" name="id" value="{{ item.id or 0 }}">
+      <label>Nome<input name="nome" value="{{ item.nome or '' }}" required maxlength="150"></label>
+      <label>Duração (h)<input name="duracao" type="number" value="{{ item.duracao|default(1) }}" min="0.25" max="168" step="0.01" required></label>
+      {% for campo, rotulo in [('complexidade','Complexidade (1-5)'),('responsabilidade','Responsabilidade (1-5)'),('prioridade','Prioridade (1-5)')] %}
+        <label>{{ rotulo }}<input name="{{ campo }}" type="number" value="{{ item[campo]|default(3) }}" min="1" max="5" step="1" required></label>
+      {% endfor %}
+      <label>Competência necessária<input name="competencia" value="{{ item.competencia or '' }}" required></label>
+      <label><input type="checkbox" name="invisivel" {% if item.invisivel %}checked{% endif %}> Trabalho invisível</label>
+      <label><input type="checkbox" name="oportunidade" {% if item.oportunidade %}checked{% endif %}> Oportunidade de desenvolvimento</label>
+      <button>Guardar</button>
+    </form>
+    {% if item %}
+    <form method="post" action="{{ url_for('eliminar', tipo='tarefas', id_=item.id) }}" onsubmit="return confirm('Eliminar este registo?')">
+      <button class="secondary">Eliminar</button></form>
+    {% endif %}
+  </details>
+  {% endfor %}
+</section>
+{% endblock %}
